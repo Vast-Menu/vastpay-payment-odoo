@@ -1,21 +1,21 @@
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy, t, useProps } from "@odoo/owl";
 
 export class VastPayQRDialog extends Component {
     static components = { Dialog };
     static template = "payment_vastpay.VastPayQRDialog";
-    static props = {
-        close: Function,
-        qrImage: String,
-        amountLabel: String,
-        paymentUrl: String,
-        onClose: { type: Function, optional: true },
-        onCheck: { type: Function, optional: true },
-    };
+    props = useProps({
+        close: t.function(),
+        qrImage: t.string(),
+        amountLabel: t.string(),
+        paymentUrl: t.string(),
+        onClose: t.function().optional(),
+        onCheck: t.function().optional(),
+    });
 
     setup() {
-        this.state = useState({ checking: false, message: "" });
+        this.state = proxy({ checking: false, message: "" });
     }
 
     /**
