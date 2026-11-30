@@ -100,7 +100,7 @@ Run each case on staging with test credentials. Expected results assume
 | 4 | Webhook down | Set `web.base.url` to a wrong address, Disable + Register Webhook, repeat case 3. Restore afterwards. | QR still confirms within about 60 s through polling |
 | 5 | Close QR, customer pays anyway | Send → Close → customer pays | Line completes when the webhook arrives. With the webhook down, **Retry** completes it without a second charge. |
 | 6 | Cancel | Send → delete the payment line (red ×) | Odoo asks VastPay to cancel. Check with VastPay that the invoice is cancelled. |
-| 7 | Timeout | Send → leave the QR open 5 minutes → Retry | "VastPay payment timed out", invoice cancelled. Retry shows a new QR. |
+| 7 | Timeout | Send → leave the QR open 5 minutes → Retry | "VastPay payment timed out", line reads "Transaction cancelled". Retry shows a new QR. |
 | 8 | Order changed after Send | Send → Close → Back → change the order → Payment | Notice that the pending VastPay payment was cancelled, line removed. Add VastPay again and Send for the new total. |
 | 9 | Wrong currency | A Point of Sale whose currency isn't SAR | Refused: "VastPay only supports SAR" |
 | 10 | Record check | Point of Sale → Orders → Payments | VastPay transaction ID present. Card brand and last 4 shown when the gateway provides them. |
@@ -122,9 +122,9 @@ Run each case on staging with test credentials. Expected results assume
 ### Rollback (stop VastPay)
 
 1. Ask cashiers to finish or delete every open VastPay payment.
-2. On the provider, press **Disable Webhook** while **Live** is still on.
-3. **Archive** the provider. VastPay disappears from each till when it
-   reloads. Other payment methods keep working.
+2. **Archive** the provider. This also disables the webhook on VastPay.
+   VastPay disappears from each till when it reloads. Other payment methods
+   keep working.
 
 Don't just turn Live off: VastPay stays on the tills and starts calling the
 test API with live credentials. Don't archive with QRs still open: an archived

@@ -11,8 +11,8 @@ reconcile payments.
 | **Payment request pending** + **Send** | VastPay line added, nothing sent yet | Press **Send** |
 | QR dialog | Invoice is live, waiting for the customer | Customer scans and pays. **Check payment** asks VastPay right away. |
 | **Waiting for card** | Invoice is live at VastPay | Wait. The QR expires after 5 minutes. |
-| **QR still active, waiting for customer** + **Retry** | The QR was closed or timed out | Press **Retry**. It re-checks the same invoice first: completes it if paid, reopens the QR if still open (5 more minutes), or shows a new QR if it expired. |
-| "VastPay payment timed out" | The QR was open 5 minutes and the invoice was cancelled | The line then reads "QR still active". Press **Retry** for a new QR. |
+| **QR still active, waiting for customer** + **Retry** | The QR was closed, the invoice may still be paid | Press **Retry**. It re-checks the same invoice first: completes it if paid, reopens the QR if still open (5 more minutes), or shows a new QR if it expired. |
+| "VastPay payment timed out", then **Transaction cancelled** + **Retry** | The QR was open 5 minutes and the invoice was cancelled | Press **Retry** for a new QR if the customer still wants to pay |
 | **Payment Successful** | VastPay confirmed the payment | Press **Validate** |
 | "Customer required" | Auto-invoice is on | Pick a customer, then press **Send** |
 
@@ -79,8 +79,8 @@ VastPay payment shows:
 ## Emergency: stop VastPay now
 
 Follow [Rollback in the integration guide](integration-guide.md#rollback-stop-vastpay):
-finish open VastPay payments, press **Disable Webhook**, then archive the
-provider (Invoicing → Configuration → Online Payments → VastPay → ⚙ Actions →
+finish open VastPay payments, then archive the provider (this also disables
+the webhook) (Invoicing → Configuration → Online Payments → VastPay → ⚙ Actions →
 Archive). Tills drop VastPay when they reload. Cash and other methods keep
 working.
 

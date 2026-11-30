@@ -156,8 +156,8 @@ Setup is done.
   press **Retry** on the line: it re-checks the same invoice first, completes
   it if paid, or reopens the same QR if not.
 - The QR expires after **5 minutes** if left open: the invoice is cancelled
-  and you see "VastPay payment timed out". The line then still reads "QR still
-  active". Press **Retry**: it sees the cancelled invoice and shows a new QR.
+  and you see "VastPay payment timed out". The line reads "Transaction
+  cancelled". Press **Retry** for a new QR.
 - To cancel, delete the payment line (the red **×**). Odoo asks VastPay to
   cancel the invoice.
 - Keep one open VastPay payment per till at a time.
