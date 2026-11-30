@@ -7,25 +7,25 @@
                 <h4 class="modal-title flex-grow-1">VastPay Payment</h4>
                 <button type="button" class="btn-close" aria-label="Close"
                         title="Close (does not cancel the payment)"
-                        t-on-click="closeOnly"/>
+                        t-on-click="this.closeOnly"/>
             </t>
             <div class="d-flex flex-column align-items-center text-center gap-2 p-2">
-                <p class="mb-0">Scan the QR code to pay <strong t-esc="props.amountLabel"/></p>
-                <img t-att-src="props.qrImage" alt="VastPay"
+                <p class="mb-0">Scan the QR code to pay <strong t-out="this.props.amountLabel"/></p>
+                <img t-att-src="this.props.qrImage" alt="VastPay"
                      style="width:260px;height:260px;"/>
                 <small class="text-muted">Waiting for payment confirmation…</small>
-                <a t-att-href="props.paymentUrl" target="_blank" class="small">
+                <a t-att-href="this.props.paymentUrl" target="_blank" class="small">
                     Open payment page
                 </a>
-                <t t-if="state.message">
-                    <small class="text-danger" t-esc="state.message"/>
+                <t t-if="this.state.message">
+                    <small class="text-danger" t-out="this.state.message"/>
                 </t>
             </div>
             <t t-set-slot="footer">
-                <button class="btn btn-secondary" t-on-click="closeOnly">Close</button>
+                <button class="btn btn-secondary" t-on-click="this.closeOnly">Close</button>
                 <button class="btn btn-primary"
-                        t-att-disabled="state.checking" t-on-click="check">
-                    <t t-if="state.checking">Checking…</t>
+                        t-att-disabled="this.state.checking" t-on-click="this.check">
+                    <t t-if="this.state.checking">Checking…</t>
                     <t t-else="">Check payment</t>
                 </button>
             </t>

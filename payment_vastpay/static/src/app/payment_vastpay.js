@@ -197,7 +197,7 @@ export class PaymentVastPay extends PaymentInterface {
             line.setPaymentStatus("waitingCard");
         }
         const amountLabel =
-            this.env.utils?.formatCurrency?.(amount) ?? String(amount);
+            this.pos.formatCurrency(amount);
         this.closeDialog = this.env.services.dialog.add(VastPayQRDialog, {
             qrImage: qr_image,
             amountLabel,

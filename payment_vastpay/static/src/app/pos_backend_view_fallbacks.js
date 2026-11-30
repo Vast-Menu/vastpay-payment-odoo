@@ -1,5 +1,5 @@
 import { registry } from "@web/core/registry";
-import { Component, xml } from "@odoo/owl";
+import { Component, useProps, xml } from "@odoo/owl";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 import { formView } from "@web/views/form/form_view";
 
@@ -16,7 +16,7 @@ import { formView } from "@web/views/form/form_view";
 
 class PosPaymentProviderCardsStub extends Component {
     static template = xml``;
-    static props = { ...standardWidgetProps };
+    props = useProps(standardWidgetProps);
 }
 
 const viewWidgets = registry.category("view_widgets");
