@@ -86,6 +86,7 @@ patch(PaymentScreen.prototype, {
                 if (resp && resp.state === "paid") {
                     line.setPaymentStatus("done");
                 } else {
+                    line.vastpay_qr_live = ["pending", "draft"].includes(resp?.state);
                     line.setPaymentStatus("retry");
                 }
             }

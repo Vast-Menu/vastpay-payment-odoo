@@ -145,7 +145,7 @@ export class PaymentVastPay extends PaymentInterface {
      * line status, optionally show an error, and resolve the promise returned
      * by sendPaymentRequest so the POS can clear its in-progress flag.
      */
-    _finish(success, errorMsg) {
+    _finish(success, errorMsg, { qrLive = false } = {}) {
         if (this._settled) {
             return;
         }
@@ -161,6 +161,11 @@ export class PaymentVastPay extends PaymentInterface {
                 this._liveAutoValidate();
         }
         const line = this._line();
+        if (line) {
+            // Read by payment_lines_patch: only a closed-but-live QR gets
+            // the "QR still active" title; timeouts/errors keep the stock one.
+            line.vastpay_qr_live = !success && qrLive;
+        }
         line?.setPaymentStatus(success ? "done" : "retry");
         if (errorMsg) {
             this._showError(errorMsg);
@@ -400,6 +405,6 @@ export class PaymentVastPay extends PaymentInterface {
      * .deletePaymentLine -> vastpay_cancel_payment).
      */
     _vastpayCloseOnly() {
-        this._finish(false);
+        this._finish(false, undefined, { qrLive: true });
     }
 }

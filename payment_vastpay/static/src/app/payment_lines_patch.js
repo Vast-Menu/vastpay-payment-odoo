@@ -12,7 +12,7 @@ patch(PaymentScreenPaymentLines.prototype, {
         const state = super.getPaymentActionState(...arguments);
         if (
             state.id === "retry" &&
-            line.transaction_id &&
+            line.vastpay_qr_live &&
             line.payment_method_id?.payment_provider === "vastpay"
         ) {
             state.title = _t("QR still active, waiting for customer");
