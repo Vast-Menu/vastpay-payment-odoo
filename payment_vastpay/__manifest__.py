@@ -1,6 +1,6 @@
 {
     'name': 'VastPay POS Payment',
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.1.0',
     'category': 'Point of Sale',
     'summary': 'Accept POS payments via VastPay (SAR, Saudi Arabia)',
     'description': """
@@ -22,8 +22,8 @@ How it works
   the corresponding opt-in flag is enabled; otherwise the cashier validates
   the order manually.
 
-Supports Test / Live environments and a selectable PWA version
-(pwa / pwa-v2). Currency and country are locked to SAR / Saudi Arabia.
+Supports Test / Live environments. The QR opens VastPay's pwa-v2 payment
+page. Currency and country are locked to SAR / Saudi Arabia.
 
 Installation
 ------------
