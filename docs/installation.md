@@ -14,6 +14,18 @@ Use the branch that matches your Odoo version: `20.0`, `19.0` or `18.0`. The
 repository is public:
 `https://github.com/Vast-Menu/vastpay-payment-odoo`
 
+**Finding it in Apps:** turn on **Developer mode** (Settings, bottom of the
+page), click **Update Apps List**, then remove the default **Apps** filter in
+the search bar before searching **VastPay**. It's a module, not an app, so
+that filter hides it.
+
+**Staging safety:** a copy of production (an Odoo.sh staging build, or your
+own staging copy) carries the live VastPay credentials over, except that the
+module clears them when Odoo neutralizes the copy. Before anyone opens a till
+on a copy, check the provider: turn **Live** off, enter **test** credentials
+and **test** Stand IDs, and re-register the webhook with the copy's address.
+See [Environments](integration-guide.md#5-environments).
+
 The module needs the Python packages `requests` and `qrcode`. Both ship with
 Odoo.sh and the official Odoo packages and Docker images.
 
@@ -41,18 +53,19 @@ is public, so no deploy key is needed.
 ### 2. Install on staging
 
 1. Wait for the branch build to finish in the Odoo.sh dashboard.
-2. Open the build, go to **Apps**, click **Update Apps List**, search for
-   **VastPay** and click **Activate**.
-3. Configure and test it on staging (see the
-   [integration guide](integration-guide.md#6-test-plan)). Staging builds use
-   a neutralized copy of production, so use **test** credentials there.
+2. Open the build, turn on **Developer mode** (Settings, bottom of the
+   page), go to **Apps**, click **Update Apps List**, search for **VastPay**
+   and click **Activate**.
+3. Configure and test it on staging with **test** credentials (see
+   [Staging safety](#installing-the-module) above and the
+   [test plan](integration-guide.md#6-test-plan)).
 
 ### 3. Promote to production
 
 1. Merge the staging branch into your production branch (drag it onto
    Production in the dashboard, or merge on GitHub).
-2. After the production build, go to **Apps** on production and click
-   **Activate** on VastPay.
+2. After the production build, go to **Apps** on production (Developer mode,
+   then **Update Apps List** if VastPay isn't listed) and click **Activate**.
 3. Enter the **live** credentials and follow
    [Go live](integration-guide.md#7-go-live).
 
@@ -64,7 +77,17 @@ git commit -am "Update VastPay POS payment module"
 git push
 ```
 
-Push to staging first, test, then merge to production. Odoo.sh upgrades a
+To move from Odoo 19 to 20 on Odoo.sh, use Odoo.sh's **Upgrade** tab for the
+database, and point the submodule at the new branch in the same upgrade
+branch:
+
+```bash
+git submodule set-branch -b 20.0 vastpay-payment-odoo
+git submodule update --remote vastpay-payment-odoo
+```
+
+Push to staging first, test, then merge to production. Odoo.sh backs up
+production before each deployment. Odoo.sh upgrades a
 module by itself when its version number changes. If it doesn't, open
 **Apps → VastPay POS Payment → Upgrade**. Reload every till afterwards.
 
@@ -84,8 +107,9 @@ sudo git clone -b 20.0 https://github.com/Vast-Menu/vastpay-payment-odoo.git /op
 sudo chown -R odoo:odoo /opt/odoo/custom-addons
 ```
 
-No git on the server? Download the `20.0` branch as a ZIP from GitHub and
-extract it to the same folder.
+No git on the server? Download the `20.0` branch as a ZIP from GitHub,
+extract it, and rename the extracted folder (`vastpay-payment-odoo-20.0`) to
+`vastpay-payment-odoo` so it matches the path below.
 
 ### 2. Add it to the addons path
 
@@ -97,11 +121,17 @@ keep the existing entries):
 addons_path = /usr/lib/python3/dist-packages/odoo/addons,/opt/odoo/custom-addons/vastpay-payment-odoo
 proxy_mode = True
 workers = 2
+dbfilter = ^your_database$
 ```
 
 - `proxy_mode = True` when Odoo runs behind nginx or another reverse proxy.
 - `workers` above 0 starts the websocket server on port 8072, which lets the
   till update the moment VastPay confirms a payment.
+- **`dbfilter` is required if the server has more than one database.**
+  VastPay's webhook arrives without a login, so Odoo must be able to pick the
+  database on its own. Use `^your_database$` for a single database, or
+  `^%d$` to match the database to the first part of the hostname
+  (`erp.yourcompany.sa` → `erp`). With only one database it's optional.
 
 ### 3. Restart and install
 
@@ -109,8 +139,9 @@ workers = 2
 sudo systemctl restart odoo
 ```
 
-Then in Odoo: **Apps → Update Apps List**, search **VastPay**, click
-**Activate**. Or from the command line:
+Then in Odoo: turn on **Developer mode** (Settings, bottom of the page), go
+to **Apps → Update Apps List**, search **VastPay**, click **Activate**. Or
+from the command line, once per database that needs it:
 
 ```bash
 sudo -u odoo odoo -c /etc/odoo/odoo.conf -d <your_database> -i payment_vastpay --stop-after-init
@@ -119,16 +150,30 @@ sudo -u odoo odoo -c /etc/odoo/odoo.conf -d <your_database> -i payment_vastpay -
 ### 4. Reverse proxy (nginx)
 
 VastPay must reach `https://<your-odoo>/payment/vastpay/webhook`, and the till
-needs `/websocket`. A minimal nginx server block:
+needs `/websocket`. A minimal nginx config, based on Odoo's reference one. The
+`/websocket` block assumes `workers` above 0; with `workers = 0`, drop it and
+let `/` handle everything.
 
 ```nginx
+limit_req_zone $binary_remote_addr zone=vastpay_webhook:1m rate=10r/s;
 upstream odoo { server 127.0.0.1:8069; }
 upstream odoo_websocket { server 127.0.0.1:8072; }
+
+server {
+    listen 80;
+    server_name erp.yourcompany.sa;
+    return 301 https://$host$request_uri;
+}
 
 server {
     listen 443 ssl;
     server_name erp.yourcompany.sa;
     # ssl_certificate / ssl_certificate_key ...
+
+    proxy_read_timeout 720s;
+    proxy_connect_timeout 720s;
+    proxy_send_timeout 720s;
+    client_max_body_size 64m;
 
     proxy_set_header X-Forwarded-Host $http_host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -137,8 +182,21 @@ server {
 
     location /websocket {
         proxy_pass http://odoo_websocket;
+        proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
+        # nginx drops server-level proxy_set_header when a location sets its
+        # own, so repeat them here.
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # Each webhook call makes Odoo call VastPay's API: rate-limit it.
+    location = /payment/vastpay/webhook {
+        limit_req zone=vastpay_webhook burst=20 nodelay;
+        proxy_pass http://odoo;
     }
 
     location / {
@@ -152,18 +210,29 @@ Allow outbound HTTPS from the server to `api.vast-pay.com` and
 
 ### Updating on a self-hosted server
 
+Back up the database first (**Settings → Database Manager → Backup**, or
+`pg_dump`), then:
+
 ```bash
 cd /opt/odoo/custom-addons/vastpay-payment-odoo
 sudo -u odoo git pull
+sudo systemctl stop odoo
 sudo -u odoo odoo -c /etc/odoo/odoo.conf -d <your_database> -u payment_vastpay --stop-after-init
-sudo systemctl restart odoo
+sudo systemctl start odoo
 ```
 
-Do it on a staging copy first. Reload every till afterwards.
+Run the `-u` line once per database that has the module. Do it on a staging
+copy first, outside opening hours, and reload every till afterwards.
 
 ---
 
 ## Docker
+
+Get the code next to your `docker-compose.yml`:
+
+```bash
+git clone -b 20.0 https://github.com/Vast-Menu/vastpay-payment-odoo.git
+```
 
 With the official `odoo` image, mount the module folder into
 `/mnt/extra-addons` (the image's addons path):
@@ -176,9 +245,27 @@ services:
       - ./vastpay-payment-odoo/payment_vastpay:/mnt/extra-addons/payment_vastpay
 ```
 
-Restart the container, then install from **Apps** as above. To update, pull
-the repository, run `odoo -u payment_vastpay --stop-after-init` in the
-container (or Apps → Upgrade), and restart it.
+Restart the container, then install from **Apps** (Developer mode, Update
+Apps List, Activate), or from the command line:
+
+```bash
+docker compose run --rm odoo odoo -d <your_database> -i payment_vastpay --stop-after-init
+docker compose restart odoo
+```
+
+`docker compose run` goes through the image's entrypoint, which passes the
+database host, user and password. A plain `docker exec ... odoo` doesn't, and
+fails. The same `dbfilter`, `workers` and nginx rules as a self-hosted server
+apply: put them in the container's `odoo.conf` and publish port 8072 to your
+proxy.
+
+To update, pull the repository, then:
+
+```bash
+docker compose stop odoo
+docker compose run --rm odoo odoo -d <your_database> -u payment_vastpay --stop-after-init
+docker compose start odoo
+```
 
 ---
 

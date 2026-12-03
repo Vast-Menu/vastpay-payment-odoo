@@ -82,10 +82,13 @@ and freeze `web.base.url` **before** entering credentials. Changing
 `web.base.url` later doesn't update VastPay: press **Disable Webhook**, then
 **Register Webhook**.
 
-**Risk: copying production to staging.** The copy keeps the live credentials,
-the Live switch and the live Stand IDs. Before anyone opens a till on the
-copy, turn Live off, enter the test credentials and test Stand IDs, and
-re-register the webhook with the staging address.
+**Risk: copying production to staging.** When Odoo neutralizes the copy
+(Odoo.sh staging builds, or `odoo neutralize -d <db>` on your own copy), the
+module turns Live off and clears the VastPay credentials and webhook flag. A
+copy that isn't neutralized keeps the live credentials, the Live switch and
+the live Stand IDs. Either way, before anyone opens a till on the copy: check
+Live is off, enter the test credentials and test Stand IDs, and register the
+webhook with the staging address.
 
 ## 6. Test plan
 
