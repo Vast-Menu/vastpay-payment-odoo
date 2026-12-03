@@ -1,10 +1,10 @@
 {
     'name': 'VastPay POS Payment',
-    'version': '18.0.1.0.0',
+    'version': '17.0.1.0.0',
     'category': 'Point of Sale',
     'summary': 'Accept POS payments via VastPay (SAR, Saudi Arabia)',
     'description': """
-VastPay POS Payment for Odoo 18
+VastPay POS Payment for Odoo 17
 ===============================
 
 Adds VastPay as a Point of Sale payment method for Saudi Arabia (SAR).
@@ -28,9 +28,9 @@ Supports Test / Live environments and a selectable PWA version
 Installation
 ------------
 
-- This is the Odoo 18 release (18.0.x). Use the 19.0 branch for Odoo 19.
+- This is the Odoo 17 release (17.0.x). Use the 19.0 branch for Odoo 19.
 - Available on Odoo.sh and On Premise. Not available on Odoo Online (SaaS).
-- Get the module from the Odoo Apps store (v18) or clone the 18.0 branch.
+- Get the module from the Odoo Apps store (v17) or clone the 17.0 branch.
 - Place the payment_vastpay folder in your Odoo addons path, or deploy the
   repository on Odoo.sh.
 - Restart Odoo, enable Developer Mode, then Apps and Update Apps List.
