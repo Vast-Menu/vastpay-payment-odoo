@@ -19,10 +19,13 @@ page), click **Update Apps List**, then remove the default **Apps** filter in
 the search bar before searching **VastPay**. It's a module, not an app, so
 that filter hides it.
 
-**Staging safety:** a copy of production (an Odoo.sh staging build, or your
-own staging copy) carries the live VastPay credentials over, except that the
-module clears them when Odoo neutralizes the copy. Before anyone opens a till
-on a copy, check the provider: turn **Live** off, enter **test** credentials
+### Staging safety
+
+When Odoo neutralizes a copy of production (Odoo.sh staging builds, or
+`odoo neutralize -d <db>` on your own copy), the module turns Live off and
+clears the VastPay credentials and webhook flag. A copy restored by hand
+without neutralizing keeps the live credentials. Before anyone opens a till
+on any copy, check the provider: turn **Live** off, enter **test** credentials
 and **test** Stand IDs, and re-register the webhook with the copy's address.
 See [Environments](integration-guide.md#5-environments).
 
@@ -57,7 +60,7 @@ is public, so no deploy key is needed.
    page), go to **Apps**, click **Update Apps List**, search for **VastPay**
    and click **Activate**.
 3. Configure and test it on staging with **test** credentials (see
-   [Staging safety](#installing-the-module) above and the
+   [Staging safety](#staging-safety) above and the
    [test plan](integration-guide.md#6-test-plan)).
 
 ### 3. Promote to production
@@ -84,6 +87,8 @@ branch:
 ```bash
 git submodule set-branch -b 20.0 vastpay-payment-odoo
 git submodule update --remote vastpay-payment-odoo
+git commit -am "Switch VastPay module to 20.0"
+git push
 ```
 
 Push to staging first, test, then merge to production. Odoo.sh backs up
@@ -125,8 +130,9 @@ dbfilter = ^your_database$
 ```
 
 - `proxy_mode = True` when Odoo runs behind nginx or another reverse proxy.
-- `workers` above 0 starts the websocket server on port 8072, which lets the
-  till update the moment VastPay confirms a payment.
+- With `workers` above 0, Odoo serves the websocket (which lets the till
+  update the moment VastPay confirms a payment) on port 8072, so the proxy
+  must route `/websocket` there. With `workers = 0` it's served on 8069.
 - **`dbfilter` is required if the server has more than one database.**
   VastPay's webhook arrives without a login, so Odoo must be able to pick the
   database on its own. Use `^your_database$` for a single database, or
