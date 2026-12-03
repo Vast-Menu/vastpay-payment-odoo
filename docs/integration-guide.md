@@ -60,7 +60,7 @@ current company only. Create one per extra company by hand (see
 |---|---|---|---|
 | Outbound HTTPS 443 | Odoo server | `api.vast-pay.com` (live), `api-staging.vast-pay.com` (test) | Create, check and cancel invoices. Register the webhook. |
 | Inbound HTTPS 443 | VastPay | `https://<your-odoo>/payment/vastpay/webhook` (POST) | Payment confirmations |
-| Customer's phone | Customer | `pwa*.vast-pay.com` (live `pwa` / `pwa-v2`, test `pwa-staging` / `pwa-v2-staging`) | The customer pays here. Nothing goes through Odoo. |
+| Customer's phone | Customer | `pwa-v2.vast-pay.com` (live), `pwa-v2-staging.vast-pay.com` (test) | The customer pays here. Nothing goes through Odoo. |
 
 The webhook has no signature check. It can't mark anything paid by itself:
 Odoo treats each call only as a "something changed" signal and re-reads the

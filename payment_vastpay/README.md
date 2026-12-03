@@ -4,7 +4,7 @@ Accept **Point of Sale** payments in Odoo 20 through **VastPay** — the custome
 scans a QR code at the till, pays on the VastPay PWA / App Clip, and VastPay
 confirms the payment back to Odoo via webhook.
 
-- **Version:** 20.0.1.1.0
+- **Version:** 20.0.1.2.0
 - **License:** LGPL-3
 - **Category:** Point of Sale
 - **Author:** [Vast Group](https://vast-pay.com)
@@ -27,8 +27,8 @@ confirms the payment back to Odoo via webhook.
   amount but leaves the POS order open for the cashier to validate. Two
   independent provider flags can enable automatic validation and invoicing.
 - **Test / Staging / Live environments** via the provider's **Live** toggle
-  and a **Use VastPay Staging** switch, plus a
-  selectable **PWA version** (`pwa` or `pwa-v2` preview).
+  and a **Use VastPay Staging** switch. The QR always opens the
+  VastPay `pwa-v2` payment page.
 - **SAR / Saudi Arabia only** — enforced in the UI and by a model constraint.
 - **Test Connection** and **Register Webhook** buttons in the provider form.
 
@@ -96,7 +96,6 @@ branch). It is reused for every payment taken at that stand.
 2. **Accounting → Payment Providers → VastPay**:
    - Enter **Client ID** / **Client Secret** (system-group only, masked).
      VastPay appears in the POS only once **both** are set.
-   - Choose **PWA Version** (Default `pwa`, or `v2`/preview `pwa-v2`).
    - Keep **Live** off for Test (uses `*-staging.vast-pay.com`, webhook via
      the local cloudflared tunnel), turn on **Use VastPay Staging** to keep the
      staging API but register the public `web.base.url` webhook, or turn
@@ -124,12 +123,10 @@ branch). It is reused for every payment taken at that stand.
 
 ## Environments
 
-| Environment | PWA Version | API base (& webhook) | QR / PWA target |
-|---|---|---|---|
-| Test / Staging | Default | `api-staging.vast-pay.com` | `pwa-staging.vast-pay.com` |
-| Test / Staging | v2 | `api-staging.vast-pay.com` | `pwa-v2-staging.vast-pay.com` |
-| Live | Default | `api.vast-pay.com` | `pwa.vast-pay.com` |
-| Live | v2 | `api.vast-pay.com` | `pwa-v2.vast-pay.com` |
+| Environment | API base (& webhook) | QR / PWA target |
+|---|---|---|
+| Test / Staging | `api-staging.vast-pay.com` | `pwa-v2-staging.vast-pay.com` |
+| Live | `api.vast-pay.com` | `pwa-v2.vast-pay.com` |
 
 ### VastPay API endpoints used
 
@@ -154,7 +151,7 @@ branch). It is reused for every payment taken at that stand.
 ## Models
 
 - **`payment.provider`** (extended) — VastPay credentials, API client, the two
-  auto-close flags, `vastpay_pwa_version`, SAR/Saudi-Arabia constraint, and the
+  auto-close flags, SAR/Saudi-Arabia constraint, and the
   Test Connection / Register Webhook actions.
 - **`pos.payment.method`** (extended) — adds `vastpay` as a *Quick Pay (QR Code)*
   payment provider, links the VastPay provider, ships the brand logo, and exposes the

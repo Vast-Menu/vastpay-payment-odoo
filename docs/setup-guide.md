@@ -74,7 +74,6 @@ Then open the provider's **Configuration** tab and fill in:
 | **Client Secret** | From VastPay |
 | **Live** (top of the form) | Off while testing (VastPay's test system). On for real payments. |
 | **Use VastPay Staging** | Tick it while testing on a staging Odoo. Live off uses VastPay's test system either way; this only makes the webhook use your Odoo's public address. Hidden once Live is on. |
-| **PWA Version** | Leave on **Default (pwa)** unless VastPay tells you otherwise |
 | **Auto-validate POS order on payment** | Optional, off by default. Validates the POS order by itself once VastPay confirms. |
 | **Auto-invoice paid POS order** | Appears when auto-validate is on. Also creates the customer invoice. The till then asks for a customer before it lets you send a VastPay payment. |
 

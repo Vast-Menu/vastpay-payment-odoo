@@ -19,12 +19,9 @@ VASTPAY_BASE_URLS = {
 # service is reachable from the Odoo container by its compose name.
 VASTPAY_TUNNEL_QUICKTUNNEL_URL = 'http://tunnel:2000/quicktunnel'
 
-# PWA host prefix per selected PWA version. The environment (Test vs Live)
+# VastPay hosted payment page (PWA) host. The environment (Test vs Live)
 # adds the "-staging" suffix the same way the API URLs do.
-VASTPAY_PWA_PREFIXES = {
-    'v1': 'pwa',
-    'v2': 'pwa-v2',
-}
+VASTPAY_PWA_HOST = 'pwa-v2'
 
 TIMEOUT = 30
 
@@ -79,17 +76,6 @@ class PaymentProvider(models.Model):
         help="When enabled (and the order is validated), the customer invoice for "
              "the POS order is created and posted automatically on payment.",
     )
-    vastpay_pwa_version = fields.Selection(
-        selection=[('v1', "Default (pwa)"), ('v2', "v2 / preview (pwa-v2)")],
-        string="PWA Version",
-        default='v1',
-        required=True,
-        help="Which VastPay hosted payment page (PWA) the QR code points to. "
-             "'Default' uses pwa(-staging).vast-pay.com; 'v2 / preview' uses "
-             "pwa-v2(-staging).vast-pay.com. The Test/Live environment adds the "
-             "'-staging' suffix automatically.",
-    )
-
     # --- Helpers ---
 
     def _vastpay_state(self):
@@ -109,14 +95,12 @@ class PaymentProvider(models.Model):
     def _vastpay_get_payment_url(self):
         """Return the VastPay PWA base URL for the current environment.
 
-        Combines the selected PWA version (pwa / pwa-v2) with the
-        environment: Live (state 'enabled') uses production, anything else
-        (Test / Disabled) uses the '-staging' host.
+        Always the pwa-v2 page. Live (state 'enabled') uses production,
+        anything else (Test / Staging / Disabled) uses the '-staging' host.
         """
         self.ensure_one()
-        prefix = VASTPAY_PWA_PREFIXES.get(self.vastpay_pwa_version, 'pwa')
         suffix = '' if self._vastpay_state() == 'enabled' else '-staging'
-        return f'https://{prefix}{suffix}.vast-pay.com'
+        return f'https://{VASTPAY_PWA_HOST}{suffix}.vast-pay.com'
 
     def _vastpay_get_tunnel_base_url(self):
         """Return the public cloudflared quick-tunnel base URL, or None.
