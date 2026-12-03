@@ -76,6 +76,7 @@ patch(PosStore.prototype, {
                 if (resp && resp.state === "paid") {
                     line.setPaymentStatus("done");
                 } else if (resp && resp.state === "cancelled") {
+                    line.vastpay_qr_live = false;
                     line.setPaymentStatus("retry");
                 }
             }

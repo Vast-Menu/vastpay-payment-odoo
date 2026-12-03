@@ -12,8 +12,20 @@ version series.
 | `19.0` | Odoo 19      | Maintained |
 | `18.0` | Odoo 18      | Maintained |
 
-See [`payment_vastpay/README.md`](payment_vastpay/README.md) for module
-documentation, configuration, and the VastPay API reference.
+## Documentation
+
+The [`docs/`](docs/) folder has everything needed to integrate VastPay with
+Odoo:
+
+| Guide | For |
+|---|---|
+| [Integration guide](docs/integration-guide.md) | Project leads and IT: requirements, network, environments, test plan, go-live, rollback |
+| [Installation](docs/installation.md) | IT: install and update on Odoo.sh, a self-hosted server or Docker |
+| [Setup guide](docs/setup-guide.md) | Odoo admins: configure, step by step with screenshots |
+| [Operations runbook](docs/operations-runbook.md) | Store managers and support: daily use, troubleshooting, reconciliation |
+
+See [`payment_vastpay/README.md`](payment_vastpay/README.md) for the module
+reference and the VastPay API endpoints.
 
 ## Upgrading from 19.0
 
@@ -40,4 +52,4 @@ docker compose logs tunnel    # public HTTPS URL for the VastPay webhook
 
 ## License
 
-LGPL-3 — see [LICENSE](LICENSE).
+LGPL-3. See [LICENSE](LICENSE).

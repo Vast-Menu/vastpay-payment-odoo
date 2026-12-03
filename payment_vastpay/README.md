@@ -4,7 +4,7 @@ Accept **Point of Sale** payments in Odoo 20 through **VastPay** — the custome
 scans a QR code at the till, pays on the VastPay PWA / App Clip, and VastPay
 confirms the payment back to Odoo via webhook.
 
-- **Version:** 20.0.1.0.0
+- **Version:** 20.0.1.1.0
 - **License:** LGPL-3
 - **Category:** Point of Sale
 - **Author:** [Vast Group](https://vast-pay.com)

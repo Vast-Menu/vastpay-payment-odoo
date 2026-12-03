@@ -423,6 +423,25 @@ class PaymentProvider(models.Model):
         A failed VastPay call is logged but never blocks saving the record,
         and POS status-polling still confirms payments regardless.
         """
+        if 'active' in vals and not vals['active'] and \
+                not self.env.context.get('vastpay_skip_webhook_sync'):
+            # Archiving: disable the webhook on the environment it was
+            # registered in. Once archived the provider resolves to the
+            # staging API, which can't touch a live registration.
+            for provider in self.filtered(
+                lambda p: p.code == 'vastpay' and p.active
+            ):
+                psudo = provider.sudo()
+                if not (psudo.vastpay_client_id and psudo.vastpay_client_secret):
+                    continue
+                try:
+                    psudo.with_context(
+                        vastpay_skip_webhook_sync=True
+                    )._vastpay_register_webhook('')
+                except Exception:
+                    _logger.exception(
+                        "VastPay: failed to disable webhook before archiving",
+                    )
         res = super().write(vals)
         if not {'active', 'is_live', 'vastpay_staging'} & vals.keys() or \
                 self.env.context.get('vastpay_skip_webhook_sync'):
@@ -432,8 +451,9 @@ class PaymentProvider(models.Model):
                 continue
             psudo = provider.sudo()
             target_state = psudo._vastpay_state()
-            # No credentials yet -> nothing we can call on VastPay.
-            if target_state != 'disabled' and not (
+            # Disabled was handled before the write; no credentials yet ->
+            # nothing we can call on VastPay.
+            if target_state == 'disabled' or not (
                 psudo.vastpay_client_id and psudo.vastpay_client_secret
             ):
                 continue

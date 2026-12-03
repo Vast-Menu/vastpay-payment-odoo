@@ -1,6 +1,6 @@
 {
     'name': 'VastPay POS Payment',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Point of Sale',
     'summary': 'Accept POS payments via VastPay (SAR, Saudi Arabia)',
     'description': """

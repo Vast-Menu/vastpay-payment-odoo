@@ -29,18 +29,18 @@
                                 string="Test Connection"
                                 type="object"
                                 class="btn-secondary"
-                                icon="fa-plug"/>
+                                icon="power"/>
                         <button name="action_vastpay_register_webhook"
                                 string="Register Webhook"
                                 type="object"
                                 class="btn-secondary"
-                                icon="fa-bell"
+                                icon="notifications"
                                 invisible="vastpay_webhook_registered"/>
                         <button name="action_vastpay_disable_webhook"
                                 string="Disable Webhook"
                                 type="object"
                                 class="btn-secondary"
-                                icon="fa-bell-slash"
+                                icon="notifications_off"
                                 invisible="not vastpay_webhook_registered"/>
                     </div>
                 </group>
