@@ -91,8 +91,8 @@ git commit -am "Switch VastPay module to 20.0"
 git push
 ```
 
-Push to staging first, test, then merge to production. Odoo.sh backs up
-production before each deployment. Odoo.sh upgrades a
+Push to staging first, test, then merge to production. Check the
+**Backups** tab has a recent production backup before you merge. Odoo.sh upgrades a
 module by itself when its version number changes. If it doesn't, open
 **Apps → VastPay POS Payment → Upgrade**. Reload every till afterwards.
 
@@ -228,7 +228,8 @@ sudo systemctl start odoo
 ```
 
 Run the `-u` line once per database that has the module. Do it on a staging
-copy first, outside opening hours, and reload every till afterwards.
+copy first (neutralize the copy with `odoo neutralize -d <copy>` before
+opening it), outside opening hours, and reload every till afterwards.
 
 ---
 
@@ -262,10 +263,10 @@ docker compose restart odoo
 `docker compose run` goes through the image's entrypoint, which passes the
 database host, user and password. A plain `docker exec ... odoo` doesn't, and
 fails. The same `dbfilter`, `workers` and nginx rules as a self-hosted server
-apply: put them in the container's `odoo.conf` and publish port 8072 to your
-proxy.
+apply: put them in the container's `odoo.conf` (mount your config folder,
+for example `./config:/etc/odoo`) and publish port 8072 to your proxy.
 
-To update, pull the repository, then:
+To update, back up the database, pull the repository, then:
 
 ```bash
 docker compose stop odoo
