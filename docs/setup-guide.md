@@ -33,9 +33,9 @@ Odoo always records the amount it asked for. Card data never touches Odoo.
 
 ## Step 1: Install the module
 
-1. Copy the `payment_vastpay` folder from the `20.0` branch into your Odoo
-   addons path (or add this repository to your Odoo.sh project), then restart
-   Odoo.
+1. Put the module on your server and restart Odoo. Step-by-step for
+   **Odoo.sh**, a **self-hosted** server and **Docker** is in the
+   [installation guide](installation.md).
 2. Turn on **Developer mode** (Settings, bottom of the page).
 3. Go to **Apps**, click **Update Apps List**, search for **VastPay** and
    click **Activate**. Once installed, the card shows **Learn More** as below.

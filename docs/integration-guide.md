@@ -37,7 +37,7 @@ administrators (`base.group_system`).
 
 | Requirement | Why |
 |---|---|
-| Odoo **20** (or 18 / 19 with the matching branch), on Odoo.sh or on premise | Odoo Online can't install custom modules |
+| Odoo **20** (or 18 / 19 with the matching branch), on Odoo.sh or self-hosted | Odoo Online can't install custom modules. How to install: [installation guide](installation.md). |
 | Company in **Saudi Arabia**, Points of Sale in **SAR** | VastPay refuses other currencies |
 | **Point of Sale** and **Payment** apps (installed automatically) | |
 | A **Bank** journal | VastPay payments post to it like card payments |

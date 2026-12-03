@@ -20,7 +20,8 @@ Odoo:
 | Guide | For |
 |---|---|
 | [Integration guide](docs/integration-guide.md) | Project leads and IT: requirements, network, environments, test plan, go-live, rollback |
-| [Setup guide](docs/setup-guide.md) | Odoo admins: install and configure, step by step with screenshots |
+| [Installation](docs/installation.md) | IT: install and update on Odoo.sh, a self-hosted server or Docker |
+| [Setup guide](docs/setup-guide.md) | Odoo admins: configure, step by step with screenshots |
 | [Operations runbook](docs/operations-runbook.md) | Store managers and support: daily use, troubleshooting, reconciliation |
 
 See [`payment_vastpay/README.md`](payment_vastpay/README.md) for the module

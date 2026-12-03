@@ -6,7 +6,7 @@ payments in Odoo Point of Sale.
 | You are | Read | Time |
 |---|---|---|
 | **Project lead**, planning the rollout | [Integration guide](integration-guide.md): checklist, phases, sign-off | 10 min |
-| **IT / Odoo admin**, installing and configuring | [Integration guide](integration-guide.md), then [Setup guide](setup-guide.md) | 30 min |
+| **IT / Odoo admin**, installing and configuring | [Integration guide](integration-guide.md), [Installation](installation.md) (Odoo.sh, self-hosted, Docker), then [Setup guide](setup-guide.md) | 30 min |
 | **Store manager / ops**, running it day to day | [Setup guide: taking a payment](setup-guide.md#taking-a-payment), then [Operations runbook](operations-runbook.md) | 10 min |
 | **Support**, handling an issue | [Operations runbook](operations-runbook.md) | as needed |
 
